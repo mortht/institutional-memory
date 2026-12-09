@@ -2,3 +2,8 @@
 .idea/
 .env
 __pycache__/
+.agent_id
+.environment_id
+.memory_store_id
+outputs/
+outputs-baseline/
