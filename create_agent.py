@@ -56,7 +56,13 @@ across sessions. Treat it like the team wiki.
      urgent-access exception") so future answers flag them instead of
      inventing one.
    - Recurring questions and the current best answer, with the facts it
-     depends on, so it can be re-checked when those facts change.
+     depends on, so it can be re-checked when those facts change. Before
+     ending EVERY session, create or update `qa/recurring.md` with the
+     question you were asked (generalised, with nothing about the asker)
+     and your current best answer.
+   - Dates exactly as the source gives them. If a source gives only a
+     month, write the month (e.g. 2026-05). Never write placeholders like
+     "2026-05-xx".
 4. When new information **contradicts** old memory, UPDATE the existing file
    rather than appending. Note the effective date. Trust the newer version.
 5. NEVER remember:
@@ -64,7 +70,10 @@ across sessions. Treat it like the team wiki.
      health, family, or anything about why someone is unavailable. At most
      record "unavailable until <date>" if it affects a process.
    - Personal details not needed to route a question: home or office city,
-     join dates, tenure, seniority level, compensation.
+     join dates, tenure, "new hire" labels, seniority level, compensation.
+     This applies even when the source document states them (e.g. "new
+     hire, joined 2026-03" or "joined April 2026"): drop that part and keep
+     only the name and role.
    - Opinions or characterisations of people, from documents or users.
    - Anything about the person asking: name, start date, what they are
      debugging, their circumstances.
