@@ -19,9 +19,19 @@ You need a workspace API key on the Console (your hackathon team workspace).
 
 ```bash
 cd 02-institutional-memory-agent
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY="sk-ant-..."
 ```
+
+Then copy the template and put your key in it:
+
+```bash
+cp .env.example .env
+# edit .env: ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Every script loads `.env` on startup via `python-dotenv`. The file is git-ignored, so never commit it or paste the key anywhere else. If `ANTHROPIC_API_KEY` is already exported in your shell, that value takes precedence over `.env`.
 
 That's it. No infrastructure to spin up. Managed Agents handles the runtime.
 
