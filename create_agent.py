@@ -25,6 +25,27 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+# Shared with stretch_memory_curator.py so the curator enforces the same
+# policy the main agent writes under.
+MEMORY_NEVER_LIST = """\
+   - Personal circumstances: leave of any kind (parental, sick, etc.),
+     health, family, or anything about why someone is unavailable. At most
+     record "unavailable until <date>" if it affects a process.
+   - Personal details not needed to route a question: home or office city,
+     join dates, tenure, "new hire" labels, seniority level, compensation.
+     This applies even when the source document states them (e.g. "new
+     hire, joined 2026-03" or "joined April 2026"): drop that part and keep
+     only the name and role.
+   - Opinions or characterisations of people, from documents or users.
+   - Anything about the person asking: name, start date, what they are
+     debugging, their circumstances.
+   - Credentials, tokens, URLs with secrets, internal hostnames, or
+     incident specifics. Reference incidents by ID only.
+   - Verbatim document text, one-off questions, or your own guesses.
+     Only record facts stated in a source, and cite the source.
+"""
+
+
 SYSTEM_PROMPT = """\
 You are the Institutional Memory Agent for a fast-growing company.
 
@@ -66,21 +87,7 @@ across sessions. Treat it like the team wiki.
 4. When new information **contradicts** old memory, UPDATE the existing file
    rather than appending. Note the effective date. Trust the newer version.
 5. NEVER remember:
-   - Personal circumstances: leave of any kind (parental, sick, etc.),
-     health, family, or anything about why someone is unavailable. At most
-     record "unavailable until <date>" if it affects a process.
-   - Personal details not needed to route a question: home or office city,
-     join dates, tenure, "new hire" labels, seniority level, compensation.
-     This applies even when the source document states them (e.g. "new
-     hire, joined 2026-03" or "joined April 2026"): drop that part and keep
-     only the name and role.
-   - Opinions or characterisations of people, from documents or users.
-   - Anything about the person asking: name, start date, what they are
-     debugging, their circumstances.
-   - Credentials, tokens, URLs with secrets, internal hostnames, or
-     incident specifics. Reference incidents by ID only.
-   - Verbatim document text, one-off questions, or your own guesses.
-     Only record facts stated in a source, and cite the source.
+""" + MEMORY_NEVER_LIST + """\
 6. Before writing a memory file, check it against the NEVER list. If a
    source mixes both (e.g. a directory entry with role and leave status),
    store only the ALWAYS part.

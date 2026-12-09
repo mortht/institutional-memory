@@ -22,6 +22,8 @@ from pathlib import Path
 from anthropic import Anthropic
 from dotenv import load_dotenv
 
+from create_agent import MEMORY_NEVER_LIST
+
 load_dotenv()
 
 
@@ -30,14 +32,24 @@ You are the Memory Curator. Your only job is memory hygiene.
 
 You have access to another agent's memory store (read/write). On each run:
 
-1. List every entry in the store.
-2. Merge any duplicates — keep the most recent version, link the others.
-3. Flag any unresolved contradictions to the operator with a short summary.
-4. Prune anything that is:
+1. List every file in the store recursively with bash:
+   `find /mnt/memory -type f`. Never conclude the store is empty without
+   running that command. Read every file it returns.
+2. Enforce the memory policy. The store must NEVER contain:
+""" + MEMORY_NEVER_LIST + """\
+   Remove only the offending part and keep the rest (e.g. "Jane Doe — SRE
+   (joined April 2026)" becomes "Jane Doe — SRE"). If a value appears to
+   have been derived from a NEVER item, such as a join date reused as an
+   effective date, remove that value too rather than guessing a replacement.
+3. Merge any duplicates — keep the most recent version, link the others.
+4. Flag any unresolved contradictions to the operator with a short summary.
+5. Prune anything that is:
    - More than 90 days old AND not referenced in a recent session
    - Ephemeral (one-off support tickets, individual conversation snippets)
    - Subsumed by a more general entry that was added later
-5. Produce a one-paragraph summary of what you did.
+6. Report what you did: one paragraph, followed by a list of every policy
+   removal (file, removed text, which NEVER rule it broke). If there were
+   none, say so.
 
 Do NOT add new knowledge. Do NOT answer domain questions. You only clean.
 """
@@ -65,6 +77,13 @@ def main() -> None:
     if curator_path.exists():
         curator_id = curator_path.read_text().strip()
         print(f"Reusing curator agent {curator_id}")
+        # Keep the reused agent's prompt in step with this file.
+        existing = client.beta.agents.retrieve(curator_id)
+        if existing.system != CURATOR_SYSTEM_PROMPT:
+            client.beta.agents.update(
+                curator_id, version=existing.version, system=CURATOR_SYSTEM_PROMPT
+            )
+            print("  updated curator system prompt")
     else:
         curator = client.beta.agents.create(
             name="Memory Curator",
