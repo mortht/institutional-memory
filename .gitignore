@@ -8,3 +8,4 @@ __pycache__/
 outputs/
 outputs-baseline/
 outputs-policy-v*/
+.curator_agent_id
